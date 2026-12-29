@@ -20,12 +20,16 @@
         });
     }
 
-    // Site clips: short silent videos that play only while they are on screen. Where the visitor has asked
-    // for less motion or less data nothing plays and the first frame stays. One button pauses them all.
+    // Site clips: short silent videos that play only while they are on screen and, in the introduction, only
+    // while their slide is showing. Where the visitor has asked for less motion or less data nothing plays
+    // and the first frame stays. One button pauses them all: the introduction's own pause button on the
+    // home page, a small round button in the corner of the window on the other pages.
     var clips = [].slice.call(document.querySelectorAll('video.clip[data-src]'));
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
+    var syncClips = function () {}, pauseClips = function () {};
     if (clips.length && 'IntersectionObserver' in window && !calm) {
         var clipsPaused = false;
+        var smallScreen = window.matchMedia('(max-width: 760px)').matches;
         var icon = function (d) { return '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + d + '"/></svg>'; };
         var clipBtn = document.createElement('button');
         clipBtn.type = 'button';
@@ -36,12 +40,14 @@
             clipBtn.innerHTML = clipsPaused ? icon('M4 2.2v11.6a.6.6 0 0 0 .92.5l9-5.8a.6.6 0 0 0 0-1L4.92 1.7A.6.6 0 0 0 4 2.2z') + '<span>Play videos</span>'
                 : icon('M3 2h3.6v12H3zM9.4 2H13v12H9.4z') + '<span>Pause videos</span>';
         };
-        var syncClips = function () {
+        var onItsSlide = function (v) { var sl = v.closest ? v.closest('.slide') : null; return !sl || sl.classList.contains('is-active'); };
+        syncClips = function () {
             var inView = false;
             clips.forEach(function (v) {
-                if (v._inView) inView = true;
-                if (v._inView && !clipsPaused && !document.hidden) {
-                    if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+                var wanted = v._inView && onItsSlide(v);
+                if (wanted) inView = true;
+                if (wanted && !clipsPaused && !document.hidden) {
+                    if (!v.getAttribute('src')) v.src = (smallScreen && v.getAttribute('data-src-small')) || v.getAttribute('data-src');
                     var playing = v.play();
                     if (playing && playing.catch) playing.catch(function () {});   // the browser may refuse; the first frame stays
                 } else if (!v.paused) {
@@ -55,10 +61,98 @@
             syncClips();
         }, { threshold: [0, 0.3, 0.6] });
         clips.forEach(function (v) { v.muted = true; clipWatch.observe(v); });
-        clipBtn.addEventListener('click', function () { clipsPaused = !clipsPaused; labelClips(); syncClips(); });
+        pauseClips = function (p) { clipsPaused = p; labelClips(); syncClips(); };
+        clipBtn.addEventListener('click', function () { pauseClips(!clipsPaused); });
         document.addEventListener('visibilitychange', syncClips);
         labelClips();
-        document.body.appendChild(clipBtn);
+        if (!document.querySelector('.hero__controls')) document.body.appendChild(clipBtn);
+    }
+
+    // Introduction slider: arrows, dots, swipe and arrow keys. The first slide holds the "How we work" drawing
+    // (js/showcase.js) and moves on when that has played through; the service slides move on after 9 s, once
+    // their card has finished drawing. Nothing moves by itself while the pointer or the keyboard focus is
+    // inside, after the pause button is pressed, or where the visitor's device has animations switched off.
+    var hero = document.querySelector('.hero');
+    var track = document.querySelector('.hero__track');
+    var slides = document.querySelectorAll('.slide');
+    if (hero && track && slides.length > 1) {
+        var dots = hero.querySelectorAll('.hero__dots button');
+        var live = hero.querySelector('[data-showcase]');
+        var cur = 0, timer = null, held = false;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var load = function (sl) {
+            [].forEach.call(sl.querySelectorAll('img[data-src]'), function (im) { im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); });
+        };
+        var onLive = function () { return !!live && slides[cur].contains(live); };
+        var stop = function () { clearTimeout(timer); timer = null; };
+        // the drawing reports its own end; the long timer is only a fallback if it cannot run
+        var start = function () { stop(); if (!reduce && !held && !document.hidden) timer = setTimeout(function () { go(cur + 1); }, onLive() ? 70000 : 9000); };
+        var go = function (i) {
+            var was = cur;
+            cur = (i + slides.length) % slides.length;
+            load(slides[cur]); load(slides[(cur + 1) % slides.length]);
+            track.style.transform = 'translateX(' + (-cur * 100) + '%)';
+            [].forEach.call(slides, function (sl, k) {
+                var on = k === cur;
+                sl.classList.toggle('is-active', on);
+                sl.setAttribute('aria-hidden', on ? 'false' : 'true');
+                if ('inert' in sl) sl.inert = !on;
+            });
+            [].forEach.call(dots, function (d, k) { d.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+            if (was !== cur && onLive() && live.showcase) live.showcase.restart();   // back on the drawing: play it from the top
+            syncClips();
+            start();
+        };
+        if (live) live.addEventListener('showcase:end', function () { if (onLive() && !held && !reduce) go(cur + 1); });
+        [].forEach.call(dots, function (d, k) { d.addEventListener('click', function () { go(k); }); });
+        var prev = hero.querySelector('.hero__arrow--prev'), next = hero.querySelector('.hero__arrow--next');
+        if (prev) prev.addEventListener('click', function () { go(cur - 1); });
+        if (next) next.addEventListener('click', function () { go(cur + 1); });
+        // hold while a mouse pointer is over the slider, a finger is on it, or keyboard focus is inside it
+        var why = { hover: false, focus: false, touch: false, paused: false };
+        var hold = function (k, on) { why[k] = on; held = why.hover || why.focus || why.touch || why.paused; if (held) stop(); else start(); };
+        // one button stops everything that moves by itself here: the change of slides, the clips, the cards and the drawing
+        var ctl = hero.querySelector('.hero__controls .wrap');
+        if (ctl && !reduce) {
+            var pauseBtn = document.createElement('button');
+            pauseBtn.type = 'button';
+            pauseBtn.className = 'hero__arrow hero__pause';
+            var paintPause = function () {
+                pauseBtn.setAttribute('aria-label', why.paused ? 'Play the introduction' : 'Pause the introduction');
+                pauseBtn.title = why.paused ? 'Play' : 'Pause';
+                pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (why.paused ? 'M8.5 5.5v13l10-6.5z' : 'M8.5 5.5v13M15.5 5.5v13') + '"/></svg>';
+            };
+            pauseBtn.addEventListener('click', function () {
+                var p = !why.paused;
+                hero.classList.toggle('is-paused', p);
+                pauseClips(p);
+                if (live && live.showcase && live.showcase.pause) live.showcase.pause(p);
+                hold('paused', p);
+                paintPause();
+            });
+            paintPause();
+            ctl.appendChild(pauseBtn);
+        }
+        var keyFocus = function (el) { try { return el.matches(':focus-visible'); } catch (err) { return true; } };
+        hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hold('hover', true); });
+        hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hold('hover', false); });
+        hero.addEventListener('focusin', function (e) { hold('focus', keyFocus(e.target)); });
+        hero.addEventListener('focusout', function () { hold('focus', false); });
+        hero.addEventListener('keydown', function (e) {
+            if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'ArrowLeft') { go(cur - 1); } else if (e.key === 'ArrowRight') { go(cur + 1); }
+        });
+        var x0 = null, y0 = null;
+        hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; hold('touch', true); }, { passive: true });
+        hero.addEventListener('touchend', function (e) {
+            var dx = x0 === null ? 0 : e.changedTouches[0].clientX - x0, dy = x0 === null ? 0 : e.changedTouches[0].clientY - y0; x0 = null;
+            hold('touch', false);
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(cur + (dx < 0 ? 1 : -1));
+        });
+        hero.addEventListener('touchcancel', function () { x0 = null; hold('touch', false); });
+        document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+        window.addEventListener('load', function () { [].forEach.call(slides, load); });
+        go(0);
     }
 
     // A picture in two halves: the divider follows a drag, a tap, or the arrow keys on its slider

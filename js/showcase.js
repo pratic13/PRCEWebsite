@@ -1217,6 +1217,7 @@
     root.showcase = {
         seek: function (t) { clock = t; draw(); },
         restart: function () { if (!userPaused) { clock = 0; draw(); } },
+        pause: function (p) { if (reduce || p === userPaused) return; setPaused(p); if (p) draw(); },
         duration: TEND / rate, stages: ST0
     };
 })();

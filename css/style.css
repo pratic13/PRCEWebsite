@@ -94,48 +94,185 @@ p { max-width: 70ch; }
 }
 @media (max-width: 420px) { .brand__word { height: 22px; } .brand__mark { height: 38px; } }
 
-/* ---------- Home opening: the three lead services, each with a clip filmed on one of our sites ---------- */
-.hero3 { position: relative; background: var(--navy-deep) url("../img/contours.svg") center / cover no-repeat; color: #fff; overflow: hidden; }
-.hero3__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 60px); align-items: center; padding-top: clamp(44px, 5.5vw, 72px); padding-bottom: clamp(108px, 10vw, 132px); }
-.hero3 h1 { color: #fff; font-size: clamp(2.05rem, 3.4vw, 3.05rem); text-wrap: balance; }
-.hero3__lede { margin-top: 18px; font-size: 1.14rem; color: rgba(255,255,255,.9); max-width: 44ch; }
-.hero3__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
-.hero3__for { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.16); font-size: .93rem; line-height: 1.55; color: rgba(255,255,255,.72); max-width: 48ch; }
-.hero3__media { min-width: 0; margin-right: clamp(-120px, calc((1200px - 100vw) / 2 + 20px), 0px); }   /* runs out towards the screen edge on wide screens */
-.hero3__panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.panel { position: relative; display: block; width: 100%; aspect-ratio: 5 / 8; max-height: min(68vh, 580px); border-radius: 14px; overflow: hidden; background: #14113a; color: #fff; text-decoration: none; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 26px 50px rgba(6,4,28,.5); }
-.clip { display: block; background: var(--navy-deep); }
-.panel .clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
-.panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 4px; background: var(--c, var(--amber)); }
-.panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(20,17,58,.95) 0%, rgba(20,17,58,.66) 26%, rgba(20,17,58,0) 58%); }
-.panel__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 18px 18px 20px; }
-.panel__title { display: block; font: 600 1.14rem/1.22 var(--head); text-wrap: balance; }
-.panel__text { display: block; margin-top: 7px; font-size: .9rem; line-height: 1.42; color: rgba(255,255,255,.86); }
-@media (hover: hover) {
-  .panel:hover .clip { transform: scale(1.045); }
-  .panel:hover .panel__title { text-decoration: underline; text-decoration-color: var(--c, var(--amber)); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* ---------- Introduction slider ---------- */
+.hero { position: relative; height: min(86vh, 760px); min-height: 580px; overflow: hidden; background: var(--navy-deep); color: #fff; }
+.hero__track { display: flex; height: 100%; transition: transform .8s cubic-bezier(.65,0,.35,1); will-change: transform; }
+.slide { position: relative; flex: 0 0 100%; height: 100%; display: flex; align-items: center; overflow: hidden; }
+.slide__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--navy-deep); }
+img.slide__bg { transform: scale(1.07); transition: transform 9s ease-out; }     /* photos settle slowly while their slide is showing */
+.slide.is-active img.slide__bg { transform: none; }
+.slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(27,23,69,.93) 0%, rgba(27,23,69,.76) 34%, rgba(27,23,69,.2) 60%, rgba(27,23,69,.04) 82%), linear-gradient(0deg, rgba(27,23,69,.5), transparent 38%); }
+.slide__content { position: relative; z-index: 2; padding-top: 40px; padding-bottom: 120px; }
+.slide__kicker { display: inline-block; font: 500 .95rem/1 var(--head); color: var(--amber); margin-bottom: 16px; }
+.slide__kicker::before { content: ""; display: inline-block; width: 26px; height: 3px; background: var(--amber); vertical-align: middle; margin-right: 10px; border-radius: 2px; }
+.slide__title { color: #fff; font-size: clamp(2.1rem, 4.4vw, 3.5rem); max-width: 17ch; text-wrap: balance; }
+.slide__lede { margin-top: 18px; font-size: 1.18rem; max-width: 46ch; color: rgba(255,255,255,.9); }
+.slide__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+.slide .slide__content > * { opacity: 0; transform: translateY(18px); transition: opacity .6s ease .35s, transform .6s ease .35s; }
+.slide.is-active .slide__content > * { opacity: 1; transform: none; }
+.slide.is-active .slide__content > *:nth-child(2) { transition-delay: .45s; }
+.slide.is-active .slide__content > *:nth-child(3) { transition-delay: .55s; }
+.slide.is-active .slide__content > *:nth-child(4) { transition-delay: .65s; }
+.hero__controls { position: absolute; left: 0; right: 0; bottom: 78px; z-index: 3; pointer-events: none; }
+.hero__controls .wrap { display: flex; align-items: center; gap: 18px; }
+.hero__controls button { pointer-events: auto; }
+.hero__arrow { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(255,255,255,.75); background: rgba(27,23,69,.35); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.hero__arrow:hover { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+.hero__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.hero__dots { display: flex; gap: 8px; }
+.hero__dots button { width: 34px; height: 5px; border-radius: 3px; border: 0; background: rgba(255,255,255,.45); cursor: pointer; padding: 0; transition: background .2s, width .2s; }
+.hero__dots button[aria-current="true"] { background: var(--amber); width: 52px; }
+.hero__pause { margin-left: -6px; }
+.hero.is-paused .dcard, .hero.is-paused .dcard * { animation-play-state: paused !important; }
+.hero.is-paused img.slide__bg { transition: none; }
+
+/* Slide 1: the "How we work" drawing (js/showcase.js) beside the introduction */
+.slide--live { background: var(--navy-deep) url("../img/contours.svg") center / cover no-repeat; }
+.slide--live::after { display: none; }
+.slide__content--live { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 4vw, 60px); align-items: center; padding-top: 28px; }
+.slide__content--live .slide__title { font-size: clamp(2rem, 3.4vw, 3.05rem); max-width: 14ch; }
+.live { min-width: 0; margin-right: clamp(-200px, calc((1200px - 100vw) / 2 + 20px), 0px); }
+.live .showcase__stage { width: 100%; aspect-ratio: 16 / 10; min-height: 320px; max-height: calc(min(86vh, 760px) - 232px); }
+.live .showcase__toggle { right: 12px; top: 12px; bottom: auto; }
+.live .showcase__caption { max-width: calc(100% - 78px); }
+.live__steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; margin-top: 14px; list-style: none; }
+.lstep { position: relative; display: block; width: 100%; padding: 13px 0 4px; border: 0; background: none; text-align: left; color: #fff; font: 500 .92rem/1.2 var(--head); cursor: pointer; opacity: .55; transition: opacity .2s; }
+.lstep:hover, .lstep:focus-visible, .lstep.is-active { opacity: 1; }
+[data-showcase]:not(.is-live) .lstep { opacity: 1; cursor: default; }
+
+/* Slides 2 to 4: a clip or photo from one of our sites, with a small card that draws what the client receives */
+/* The card stands by the right edge: in line with the page's column up to about 1440 px, further out on wider
+   screens. The photo or clip of each slide is cut so that its subject shows between the heading and the card. */
+.slide__aside { position: absolute; top: 0; bottom: 0; right: clamp(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)), 9vw); z-index: 2; display: flex; align-items: center; padding-bottom: 96px; pointer-events: none; }
+.slide--geotech .slide__bg { object-position: 50% 45%; }
+.slide--testing .slide__bg { object-position: 75% 50%; }
+.dcard { width: 340px; max-width: 100%; margin: 0; padding: 14px 16px 15px; border-radius: 14px; background: rgba(27,23,69,.76); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px rgba(10,8,40,.35); color: #fff; opacity: 0; transform: translateY(14px); transition: opacity .6s ease .7s, transform .6s ease .7s; }
+.slide.is-active .dcard { opacity: 1; transform: none; }
+.dcard--drone { width: 372px; }
+.dcard__head { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; font: 500 .86rem/1.2 var(--head); }
+.dcard__head em { margin-left: auto; padding: 3px 9px; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; font: 400 .72rem/1.2 var(--body); color: rgba(255,255,255,.72); white-space: nowrap; }
+.dcard__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent); }
+.dcard__stats { display: flex; justify-content: space-between; gap: 12px; margin: 13px 0 0; }
+.dcard__stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.dcard__stats dt { margin-top: 3px; font-size: .72rem; line-height: 1.3; color: rgba(255,255,255,.66); }
+.dcard__stats dd { margin: 0; font: 600 .98rem/1.2 var(--head); font-variant-numeric: tabular-nums; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(5px); } }
+
+/* drone: the orthophoto gives way to the elevation model and its contours, behind a scan line */
+.dmap { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #14113a; }
+.dmap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dmap__scan { position: absolute; top: 0; bottom: 0; left: 100%; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 12px 2px rgba(143,220,255,.9); opacity: 0; }
+.slide.is-active .dmap__relief { animation: dmap-wipe 7s ease-in-out .9s infinite alternate both; }
+.slide.is-active .dmap__scan { animation: dmap-scan 7s ease-in-out .9s infinite alternate both; }
+@keyframes dmap-wipe { 0%, 10% { clip-path: inset(0 100% 0 0); } 80%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes dmap-scan { 0%, 10% { left: 0; opacity: 1; } 80% { left: 100%; opacity: 1; } 88%, 100% { left: 100%; opacity: 0; } }
+
+/* geotechnical: a borehole log filling downwards as the bit goes in */
+.blog { display: grid; grid-template-columns: 30px 44px minmax(0, 1fr); gap: 0 10px; height: 150px; }
+.blog__depth, .blog__strata { position: relative; margin: 0; padding: 0; list-style: none; }
+.blog__depth li { position: absolute; right: 0; top: var(--t); transform: translateY(-50%); font-size: .66rem; line-height: 1; color: rgba(255,255,255,.6); white-space: nowrap; }
+.blog__depth li:first-child { transform: none; } .blog__depth li:last-child { transform: translateY(-100%); }
+.blog__col { position: relative; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.08); box-shadow: 0 0 0 1px rgba(255,255,255,.22); }
+.blog__core { height: 100%; }
+.blog__core i { display: block; height: var(--h); background-color: var(--c); box-shadow: inset 0 -1px 0 rgba(255,255,255,.3); }
+.blog__core i:nth-child(1) { background-image: radial-gradient(rgba(255,255,255,.2) 1px, transparent 1.4px); background-size: 6px 6px; }
+.blog__core i:nth-child(2) { background-image: radial-gradient(rgba(27,23,69,.45) 1.2px, transparent 1.6px); background-size: 7px 7px; }
+.blog__core i:nth-child(3) { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.2) 0 1px, transparent 1px 7px); }
+.blog__core i:nth-child(4) { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1px, transparent 1px 15px), repeating-linear-gradient(0deg, rgba(255,255,255,.14) 0 1px, transparent 1px 13px); }
+.blog__bit { position: absolute; left: 0; right: 0; top: 100%; height: 2px; margin-top: -2px; background: var(--amber); box-shadow: 0 0 10px 1px rgba(249,179,23,.9); opacity: 0; }
+.blog__strata li { position: absolute; left: 0; right: 0; top: var(--t); display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,.32); font-size: .8rem; line-height: 1.25; }
+.blog__strata span { font: 500 .76rem/1.3 var(--head); color: var(--amber); white-space: nowrap; }
+.slide.is-active .blog__core { animation: blog-drill 4.6s cubic-bezier(.3,0,.5,1) .9s both; }
+.slide.is-active .blog__bit { animation: blog-bit 4.6s cubic-bezier(.3,0,.5,1) .9s both; }
+.slide.is-active .blog__strata li { animation: rise-in .5s ease both; animation-delay: calc(.9s + var(--d) * 4.6s); }
+.slide.is-active .dcard--log .dcard__stats { animation: rise-in .6s ease 5.4s both; }
+@keyframes blog-drill { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes blog-bit { 0% { top: 2px; opacity: 1; } 96% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@media (min-width: 1100px) {     /* beside the photo the log is a tall, narrow strip, as a log is on paper */
+  .dcard--log { width: 250px; }
+  .dcard--log .blog { grid-template-columns: 26px 40px minmax(0, 1fr); height: 240px; }
+  .dcard--log .blog__strata li { flex-direction: column; justify-content: flex-start; gap: 1px; }
+  .dcard--log .dcard__stats { gap: 10px; }
+  .dcard--log .dcard__stats div { flex: 1 1 0; }
 }
-.panel:focus-visible { outline-offset: 4px; }
+
+/* road testing: the weight falls and the deflection bowl is drawn through the sensor readings */
+.bowl { display: block; width: 100%; height: auto; overflow: visible; }
+.bowl text { font: 400 11px var(--body); fill: rgba(255,255,255,.72); }
+.bowl__road { stroke: rgba(255,255,255,.7); stroke-width: 1.5; }
+.bowl__base { fill: rgba(255,255,255,.07); }
+.bowl__zero { stroke: rgba(255,255,255,.34); stroke-width: 1; stroke-dasharray: 3 4; }
+.bowl__rig { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
+.bowl__weight { fill: var(--amber); }
+.bowl__sensor { stroke: var(--sky); stroke-width: 2; stroke-linecap: round; }
+.bowl__drop { stroke: rgba(255,255,255,.26); stroke-width: 1; }
+.bowl__curve { fill: none; stroke: var(--amber); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; }
+.bowl__fill { fill: rgba(249,179,23,.16); }
+.bowl__pt { fill: var(--navy-deep); stroke: var(--amber); stroke-width: 1.6; }
+.bowl__val { font-weight: 600; fill: #fff; }
+.slide.is-active .bowl__weight { animation: bowl-fall 3.6s cubic-bezier(.55,0,1,.45) .7s infinite; }
+.slide.is-active .bowl__curve { animation: bowl-draw 1.5s ease-out 1.3s both; }
+.slide.is-active .bowl__fill { animation: rise-in .8s ease 2.6s both; }
+.slide.is-active .bowl__pt, .slide.is-active .bowl__drop { animation: rise-in .3s ease both; animation-delay: calc(1.35s + var(--i) * .2s); }
+.slide.is-active .bowl__val { animation: rise-in .5s ease 2.8s both; }
+.slide.is-active .dcard--fwd .dcard__stats { animation: rise-in .6s ease 3s both; }
+@keyframes bowl-fall { 0% { transform: translateY(-13px); } 14%, 78% { transform: none; } 100% { transform: translateY(-13px); } }
+@keyframes bowl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 @media (max-width: 1099px) {
-  /* one column: headline, buttons, the three panels, then the client line */
-  .hero3__grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .hero3__text { display: contents; }
-  .hero3__media { order: 4; margin: 32px 0 0; }
-  .hero3__for { order: 5; }
-  .hero3__lede, .hero3__for { max-width: 62ch; }
-  .panel { aspect-ratio: 4 / 5; max-height: none; }
+  .hero { height: auto; min-height: 640px; }
+  .hero__track, .slide { height: auto; min-height: 640px; }    /* auto, so that every slide stretches to the tallest one */
+  .slide__content--live { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 36px; }
+  .slide__content--live .slide__text { display: contents; }
+  .slide__content--live .slide__kicker { order: 1; align-self: flex-start; margin-bottom: 12px; }
+  .slide__content--live .slide__title { order: 2; max-width: none; }
+  .live { order: 3; margin: 22px 0 0; }
+  .live .showcase__stage { min-height: 0; max-height: 62vh; }
+  .slide__content--live .slide__lede { order: 4; margin-top: 24px; max-width: 60ch; }
+  .slide__content--live .slide__actions { order: 5; margin-top: 22px; }
+  /* the clip or photo fills the top of the slide; the text and then the card come below it */
+  .slide:not(.slide--live) { flex-direction: column; align-items: stretch; justify-content: flex-end; }
+  .slide:not(.slide--live) .slide__bg { height: 430px; bottom: auto; }
+  .slide:not(.slide--live)::after { background: linear-gradient(180deg, rgba(27,23,69,.18) 0, rgba(27,23,69,.5) 170px, var(--navy-deep) 430px); }
+  .slide:not(.slide--live) .slide__content { padding-top: 210px; padding-bottom: 26px; }
+  .slide__aside { position: relative; top: auto; bottom: auto; right: auto; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut) 150px; }
+  .slide--geotech .slide__bg { object-position: 82% 50%; }
+  .slide--testing .slide__bg { object-position: 64% 50%; }
 }
-@media (max-width: 700px) {
-  .hero3__grid { padding-top: 34px; }
-  .hero3__actions { gap: 10px; margin-top: 24px; }
-  .hero3__actions .btn { padding: 13px 20px; }
-  .hero3__media { margin-top: 28px; }
-  .hero3__panels { grid-template-columns: 1fr; gap: 12px; }
-  .panel { aspect-ratio: 3 / 2; }
-  .panel .clip { object-position: 50% var(--y, 50%); }
-  .panel__body { padding: 14px 16px 16px; }
+@media (max-width: 860px) {
+  .slide__content--live { padding-bottom: 150px; }
+  .hero__controls { bottom: 70px; }
 }
-/* one round button pauses and restarts every clip on the page (js/main.js adds it while a clip is on screen);
+@media (max-width: 760px) {
+  .slide__title { font-size: 1.9rem; }
+  .slide__lede { font-size: 1.05rem; }
+  .slide__content--live .slide__title { font-size: 1.75rem; }
+  .live { margin-left: calc(-1 * var(--gut)); margin-right: calc(-1 * var(--gut)); }
+  .live .showcase__stage { aspect-ratio: 1 / 1; border-radius: 0; box-shadow: none; }
+  .live__steps { gap: 0 10px; margin-top: 12px; padding: 0 var(--gut); }
+  .lstep { font-size: .78rem; padding-top: 11px; }
+  .slide:not(.slide--live) .slide__lede { display: none; }     /* the card says it on a phone */
+  .slide:not(.slide--live) .slide__actions { margin-top: 22px; gap: 10px; }
+  .slide:not(.slide--live) .slide__actions .btn { padding: 12px 20px; }
+  .dcard { width: 100%; max-width: 420px; }
+  .blog { height: 132px; }
+  .hero__controls .wrap { gap: 13px; }
+  .hero__dots button { width: 22px; }
+  .hero__dots button[aria-current="true"] { width: 34px; }
+  .hero__pause { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__track { transition: none; }
+  .slide .slide__content > *, .dcard { opacity: 1; transform: none; transition: none; }
+  img.slide__bg { transform: none; transition: none; }
+  .slide.is-active .dmap__relief, .slide.is-active .dmap__scan, .slide.is-active .blog__core, .slide.is-active .blog__bit, .slide.is-active .blog__strata li,
+  .slide.is-active .dcard__stats, .slide.is-active .bowl__weight, .slide.is-active .bowl__curve, .slide.is-active .bowl__fill, .slide.is-active .bowl__pt,
+  .slide.is-active .bowl__drop, .slide.is-active .bowl__val { animation: none; }
+}
+
+/* Site clips: short silent videos that play only while they are on screen (js/main.js) */
+.clip { display: block; background: var(--navy-deep); }
+/* one button pauses every clip on the page: a small round button that stays out of the way of the text;
    its label opens out beside it under a mouse pointer or the keyboard focus */
 .clip-toggle { position: fixed; left: 12px; bottom: 12px; z-index: 45; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 42px; height: 42px; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(14,11,42,.88); color: #fff; font: 500 .84rem/1 var(--head); cursor: pointer; box-shadow: 0 8px 22px rgba(6,4,28,.35); transition: background-color .15s, color .15s, border-color .15s; }
 .clip-toggle[hidden] { display: none; }
@@ -145,6 +282,26 @@ p { max-width: 70ch; }
   .clip-toggle:hover, .clip-toggle:focus-visible { padding: 0 16px 0 14px; background: var(--amber); border-color: var(--amber); color: var(--navy); }
   .clip-toggle:hover span, .clip-toggle:focus-visible span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
+@media (max-width: 760px) { .clip-toggle { left: auto; right: 12px; } }     /* on a phone the text starts at the left edge */
+
+/* ---------- Home: the three lead services ---------- */
+.svc3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.svc3__card { display: flex; flex-direction: column; height: 100%; border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: var(--shadow); border-top: 4px solid var(--c); }
+.svc3__media { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--navy-deep); }
+.svc3__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.svc3__card:hover .svc3__media img { transform: scale(1.04); }
+.svc3__body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
+.svc3__body h3 { font-size: 1.3rem; }
+.svc3__body h3 a { color: inherit; text-decoration: none; }
+.svc3__body h3 a:hover { color: var(--blue); }
+.svc3__body p { margin-top: 10px; color: var(--muted); }
+.svc3__links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: auto; padding-top: 20px; }
+.also { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-top: 34px; }
+.also strong { font: 500 1rem/1.3 var(--head); color: var(--navy); }
+.also ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.also a { display: block; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--navy); font: 500 .92rem/1.2 var(--head); text-decoration: none; transition: background-color .15s, color .15s, border-color .15s; }
+.also a:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+@media (max-width: 960px) { .svc3 { grid-template-columns: 1fr; max-width: 560px; } }
 
 /* ---------- Stats band ---------- */
 .stats { position: relative; z-index: 3; margin-top: -54px; }
@@ -527,20 +684,11 @@ html.is-viewing { overflow: hidden; }
 /* a clip with two photos beside it */
 .mosaic { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .mosaic__clip { grid-row: 1 / span 2; position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--navy-deep); }
-.mosaic__clip .clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mosaic__clip .clip, .mosaic__clip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .mosaic > img { width: 100%; height: 0; min-height: 100%; object-fit: cover; border-radius: var(--radius); }   /* fills its half without stretching the row */
 
-.testing__links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 30px; max-width: none; }
 
 /* the rest of the firm's services, as a plain list under the three lead ones */
-.more { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 36px); }
-.more a { display: block; height: 100%; padding: 22px 0 6px; border-top: 2px solid var(--navy); text-decoration: none; }
-.more h3 { font-size: 1.12rem; }
-.more p { margin-top: 8px; font-size: .96rem; color: var(--muted); }
-.more a:hover h3 { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 960px) { .more { grid-template-columns: 1fr 1fr; row-gap: 26px; } }
-@media (max-width: 520px) { .more { grid-template-columns: 1fr; } }
-
 /* ---------- Services page: links to each service, then the three lead services in full ---------- */
 .jump { background: #fff; box-shadow: 0 1px 0 var(--line); }
 .jump ul { display: flex; gap: 4px; overflow-x: auto; padding: 12px 0; scrollbar-width: none; }
