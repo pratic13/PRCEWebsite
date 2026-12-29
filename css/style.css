@@ -143,9 +143,15 @@ img.slide__bg { transform: scale(1.07); transition: transform 9s ease-out; }    
 /* Slides 2 to 4: a clip or photo from one of our sites, with a small card that draws what the client receives */
 /* The card stands by the right edge: in line with the page's column up to about 1440 px, further out on wider
    screens. The photo or clip of each slide is cut so that its subject shows between the heading and the card. */
-.slide__aside { position: absolute; top: 0; bottom: 0; right: clamp(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)), 9vw); z-index: 2; display: flex; align-items: center; padding-bottom: 96px; pointer-events: none; }
-.slide--geotech .slide__bg { object-position: 50% 45%; }
+.slide__aside { position: absolute; top: 0; bottom: 0; right: var(--aside-right); z-index: 2; display: flex; align-items: center; padding-bottom: 96px; pointer-events: none; }
+.slide { --aside-right: clamp(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)), 9vw); }
+/* the drilling rig stands further right in its clip than the other subjects and grows as the camera moves in,
+   so up to about 1750 px its card stands nearer the edge, just clear of the rig */
+.slide--geotech { --aside-right: clamp(var(--gut), calc(24.3vw - 262px), 9vw); }
+.slide--geotech .slide__bg { object-position: 50% 62%; }
 .slide--testing .slide__bg { object-position: 75% 50%; }
+/* small print in the corner of a slide: where its clip or photo is from */
+.slide__where { position: absolute; z-index: 2; right: var(--aside-right); bottom: 89px; margin: 0; padding: 5px 11px 6px; border-radius: 999px; background: rgba(27,23,69,.58); font: 400 .74rem/1.2 var(--body); color: rgba(255,255,255,.84); pointer-events: none; }
 .dcard { width: 340px; max-width: 100%; margin: 0; padding: 14px 16px 15px; border-radius: 14px; background: rgba(27,23,69,.76); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 18px 40px rgba(10,8,40,.35); color: #fff; opacity: 0; transform: translateY(14px); transition: opacity .6s ease .7s, transform .6s ease .7s; }
 .slide.is-active .dcard { opacity: 1; transform: none; }
 .dcard--drone { width: 372px; }
@@ -244,6 +250,7 @@ img.slide__bg { transform: scale(1.07); transition: transform 9s ease-out; }    
   .slide__aside { position: relative; top: auto; bottom: auto; right: auto; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut) 150px; }
   .slide--geotech .slide__bg { object-position: 82% 50%; }
   .slide--testing .slide__bg { object-position: 64% 50%; }
+  .slide__where { top: 14px; bottom: auto; right: var(--gut); }
 }
 @media (max-width: 860px) {
   .slide__content--live { padding-bottom: 150px; }
@@ -691,6 +698,8 @@ html.is-viewing { overflow: hidden; }
 .mosaic { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .mosaic__clip { grid-row: 1 / span 2; position: relative; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: var(--navy-deep); }
 .mosaic__clip .clip, .mosaic__clip > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mosaic__clip--geotech .clip, .mosaic__clip--geotech > img { object-position: 69% 50%; }    /* the upright tile shows the part with the rig, */
+.mosaic__clip--testing .clip, .mosaic__clip--testing > img { object-position: 59% 50%; }    /* and the part with the vehicle */
 .mosaic > img { width: 100%; height: 0; min-height: 100%; object-fit: cover; border-radius: var(--radius); }   /* fills its half without stretching the row */
 
 

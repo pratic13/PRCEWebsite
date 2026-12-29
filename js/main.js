@@ -50,8 +50,13 @@
                     if (!v.getAttribute('src')) v.src = (smallScreen && v.getAttribute('data-src-small')) || v.getAttribute('data-src');
                     var playing = v.play();
                     if (playing && playing.catch) playing.catch(function () {});   // the browser may refuse; the first frame stays
-                } else if (!v.paused) {
-                    v.pause();
+                } else {
+                    if (!v.paused) v.pause();
+                    // in the introduction a clip starts from its first frame each time its slide comes round;
+                    // it is wound back once the slide has moved out of sight
+                    if (!onItsSlide(v) && v.currentTime && !v._rewind) {
+                        v._rewind = setTimeout(function () { v._rewind = 0; if (!onItsSlide(v)) v.currentTime = 0; }, 1100);
+                    }
                 }
             });
             clipBtn.hidden = !inView;
